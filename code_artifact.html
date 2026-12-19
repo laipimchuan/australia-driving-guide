@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>澳洲自駕生存指南｜專為台灣駕駛設計</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ausBlue: '#1E3A5F',
+                        ausAmber: '#F59E0B',
+                        ausGreen: '#1B5E3F',
+                        ausCream: '#FAF7F2',
+                        ausRed: '#DC2626',
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #1E293B;
+        }
+        /* 翻轉卡片 3D 樣式 */
+        .flip-card {
+            perspective: 1000px;
+            height: 220px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        /* 閃爍警戒動畫 */
+        @keyframes pulse-amber {
+            0%, 100% { opacity: 0.95; }
+            50% { opacity: 0.35; }
+        }
+        .yield-pulse {
+            animation: pulse-amber 1.4s ease-in-out infinite;
+        }
+        /* SVG 路徑繪製動畫 */
+        .path-draw {
+            stroke-dasharray: 800;
+            stroke-dashoffset: 800;
+            animation: drawLine 0.8s ease forwards;
+        }
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+        /* 隱藏捲軸但保留滑動 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 手風琴過渡 */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部澳洲公路風格導覽列 -->
+    <header class="bg-ausBlue text-white sticky top-0 z-50 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-center justify-between py-3 border-b border-white/15">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-ausAmber text-ausBlue flex items-center justify-center font-black text-lg shadow">
+                        <i class="fa-solid fa-road"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-black tracking-wide leading-tight">澳洲自駕生存指南</h1>
+                        <p class="text-[11px] text-amber-300 font-medium">專為台灣駕駛設計的交通與開車注意事項</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ausGreen text-white text-xs font-bold border border-white/20">
+                    <i class="fa-solid fa-compass"></i> 右駕．靠左行駛
+                </span>
+            </div>
+
+            <!-- 分頁導覽列 -->
+            <nav class="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar" id="main-nav">
+                <button data-tab="overview" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-ausAmber text-ausBlue shadow">
+                    <i class="fa-solid fa-house mr-1"></i>總覽
+                </button>
+                <button data-tab="intersection" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10">
+                    <i class="fa-solid fa-code-fork mr-1"></i>路口轉彎模擬
+                </button>
+                <button data-tab="roundabout" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10">
+                    <i class="fa-solid fa-rotate-right mr-1"></i>圓環模擬器
+                </button>
+                <button data-tab="signs" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10">
+                    <i class="fa-solid fa-diamond-turn-right mr-1"></i>標誌圖鑑
+                </button>
+                <button data-tab="prep" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10">
+                    <i class="fa-solid fa-list-check mr-1"></i>行前與測驗
+                </button>
+                <button data-tab="checklist" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10">
+                    <i class="fa-solid fa-clipboard-check mr-1"></i>取車清單
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ================= 1. 首頁 / 總覽 ================= -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-ausBlue via-[#152d4b] to-ausGreen rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute right-0 bottom-0 opacity-10 text-[160px] leading-none pointer-events-none select-none">
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-3 py-1 rounded-full bg-ausAmber/20 border border-ausAmber text-amber-300 text-xs font-bold mb-4">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>台灣駕駛必看！出發前 5 分鐘速成
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-black leading-tight mb-3">
+                        記住一句黃金口訣：<br><span class="text-ausAmber">「駕駛永遠靠馬路中線」</span>
+                    </h2>
+                    <p class="text-slate-200 text-sm sm:text-base leading-relaxed mb-6">
+                        澳洲為<strong>右駕、靠左行駛</strong>，方向燈與雨刷位置與台灣大多相反。透過本指南的互動轉彎模擬、圓環練習與標誌圖鑑，讓您上路第一天就自信安全！
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="switchTab('intersection')" class="px-5 py-2.5 rounded-xl bg-ausAmber text-ausBlue font-bold text-sm shadow-lg hover:bg-amber-400 transition active:scale-95">
+                            <i class="fa-solid fa-play mr-1.5"></i>開始轉彎模擬
+                        </button>
+                        <button onclick="switchTab('roundabout')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/25 transition active:scale-95">
+                            <i class="fa-solid fa-rotate-right mr-1.5"></i>練習圓環通行
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 四大重點提醒卡片 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-ausBlue flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-left-long"></i>
+                    </div>
+                    <h3 class="font-bold text-ausBlue text-base mb-1.5">右駕靠左行駛</h3>
+                    <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">轉彎時牢記「左轉小彎、右轉大彎」，轉進新道路後務必靠左側車道行駛。</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-ausAmber flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </div>
+                    <h3 class="font-bold text-ausBlue text-base mb-1.5">禮讓右方來車</h3>
+                    <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">圓環採<strong>順時針</strong>繞行，進入前務必停看<strong>右側</strong>與環內已行駛的車輛。</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="w-11 h-11 rounded-xl bg-red-50 text-ausRed flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                    <h3 class="font-bold text-ausBlue text-base mb-1.5">嚴格速限與測速</h3>
+                    <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">澳洲罰單極貴且幾乎沒有寬容值，學區時段限速 40 km/h，超速與未繫安全帶皆有高畫質照相。</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-ausGreen flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-paw"></i>
+                    </div>
+                    <h3 class="font-bold text-ausBlue text-base mb-1.5">野生動物出沒</h3>
+                    <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">袋鼠、袋熊好發於<strong>清晨與黃昏</strong>，盡量避免夜間開郊區山路，遇動物切勿猛打方向盤。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. 路口轉彎模擬器 ================= -->
+        <section id="tab-intersection" class="tab-panel hidden space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-black text-ausBlue">路口轉彎模擬器</h2>
+                    <p class="text-sm text-slate-600">切換澳洲（靠左）與台灣（靠右）模式，清楚對照進入與離開的正確車道。</p>
+                </div>
+                <!-- 澳洲/台灣模式切換 -->
+                <div class="inline-flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 self-start">
+                    <button id="ix-mode-au" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ausBlue text-white shadow transition">
+                        🇦🇺 澳洲模式（靠左）
+                    </button>
+                    <button id="ix-mode-tw" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-ausBlue transition">
+                        🇹🇼 台灣模式（靠右）
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- 左側：SVG 十字路口 -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 flex flex-col items-center">
+                    <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span id="ix-lane-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-ausGreen border border-emerald-200">
+                            進入車道：下方左側 (x=155)
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button data-turn="left" class="ix-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ausBlue text-white shadow transition">左轉</button>
+                            <button data-turn="straight" class="ix-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">直行</button>
+                            <button data-turn="right" class="ix-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">右轉</button>
+                        </div>
+                    </div>
+
+                    <!-- 精確 360x360 十字路口 SVG -->
+                    <div class="w-full max-w-[380px] bg-emerald-50 rounded-2xl overflow-hidden border border-slate-200 shadow-inner">
+                        <svg id="ix-svg" viewBox="0 0 360 360" class="w-full h-auto block">
+                            <!-- 草地背景 -->
+                            <rect width="360" height="360" fill="#D1E7DD" />
+                            <!-- 路面 (範圍 130~230, 中心 180, 寬度 100) -->
+                            <rect x="130" y="0" width="100" height="360" fill="#334155" />
+                            <rect x="0" y="130" width="360" height="100" fill="#334155" />
+
+                            <!-- 中央分隔虛線 (黃色) -->
+                            <line x1="180" y1="0" x2="180" y2="130" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="8,6" />
+                            <line x1="180" y1="230" x2="180" y2="360" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="8,6" />
+                            <line x1="0" y1="180" x2="130" y2="180" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="8,6" />
+                            <line x1="230" y1="180" x2="360" y2="180" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="8,6" />
+
+                            <!-- 停止線與方向箭頭 (由 JS 依模式動態渲染) -->
+                            <g id="ix-markings"></g>
+
+                            <!-- 箭頭標記定義 -->
+                            <defs>
+                                <marker id="ix-arrow-green" markerWidth="7" markerHeight="7" refX="4" refY="3.5" orient="auto">
+                                    <path d="M0,0 L7,3.5 L0,7 z" fill="#4ADE80" />
+                                </marker>
+                                <marker id="ix-arrow-blue" markerWidth="7" markerHeight="7" refX="4" refY="3.5" orient="auto">
+                                    <path d="M0,0 L7,3.5 L0,7 z" fill="#38BDF8" />
+                                </marker>
+                                <marker id="ix-arrow-amber" markerWidth="7" markerHeight="7" refX="4" refY="3.5" orient="auto">
+                                    <path d="M0,0 L7,3.5 L0,7 z" fill="#FBBF24" />
+                                </marker>
+                            </defs>
+
+                            <!-- 動態行駛軌跡 -->
+                            <path id="ix-active-path" d="" fill="none" stroke="#4ADE80" stroke-width="6" stroke-linecap="round" marker-end="url(#ix-arrow-green)" />
+
+                            <!-- 動態小車 (原點在車心，車頭朝 +X 方向) -->
+                            <g id="ix-car" transform="translate(155, 340) rotate(-90)">
+                                <rect x="-16" y="-9.5" width="32" height="19" rx="4.5" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="2" />
+                                <!-- 車頭擋風玻璃 -->
+                                <rect x="3" y="-7" width="7" height="14" rx="1.5" fill="#93C5FD" />
+                                <!-- 頭燈 -->
+                                <rect x="14" y="-7" width="2.5" height="4" rx="1" fill="#FDE047" />
+                                <rect x="14" y="3" width="2.5" height="4" rx="1" fill="#FDE047" />
+                                <!-- 駕駛座圓點 -->
+                                <circle id="ix-car-driver" cx="-2" cy="4.5" r="2.5" fill="#F59E0B" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- 播放動畫按鈕 -->
+                    <div class="mt-4 w-full flex justify-center">
+                        <button id="ix-play-btn" class="px-6 py-2.5 rounded-xl bg-ausGreen hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition active:scale-95 flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> 播放動畫
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側：解析與防雨刷誤開提示 -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <div id="ix-expl-box" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-3 flex-grow">
+                        <div class="flex items-center gap-2 text-ausGreen font-black text-lg" id="ix-expl-title">
+                            <i class="fa-solid fa-circle-check"></i> 澳洲左轉（轉小彎）
+                        </div>
+                        <p id="ix-expl-desc" class="text-sm text-slate-700 leading-relaxed">
+                            車輛從下方左側車道 (x=155) 進入，緊貼內側左轉進入左方道路的下方車道 (y=205)。
+                        </p>
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs text-slate-600">
+                            <div class="font-bold text-ausBlue text-sm mb-1"><i class="fa-solid fa-route mr-1"></i>操作重點檢查：</div>
+                            <div id="ix-expl-steps" class="space-y-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- 防雨刷誤開小提示 -->
+                    <div class="bg-amber-50 rounded-3xl p-5 border-2 border-ausAmber/60 shadow-sm">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-ausAmber text-white flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-wind"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-black text-amber-900 text-sm mb-1">台灣駕駛最常發生：防「雨刷誤開」口訣！</h4>
+                                <p class="text-xs text-amber-800 leading-relaxed">
+                                    在澳洲多數右駕車（如 Toyota、Mazda），<strong>方向燈撥桿在右手邊</strong>、雨刷在左手邊。轉彎前心裡默唸：<br>
+                                    <span class="font-bold text-ausBlue">「右燈左刷、左手排檔、靠左行駛」</span>，大晴天就不會突然狂刷前擋玻璃囉！
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. 圓環（Roundabout）通行模擬器 ================= -->
+        <section id="tab-roundabout" class="tab-panel hidden space-y-5">
+            <div>
+                <h2 class="text-2xl font-black text-ausBlue">圓環（Roundabout）通行模擬器</h2>
+                <p class="text-sm text-slate-600">澳洲圓環一律<strong>靠左進入、順時針繞行</strong>，並在進入前禮讓右方來車。</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- 左側：圓環 SVG -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 flex flex-col items-center">
+                    <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-ausGreen border border-emerald-200">
+                            統一從下方左側進入 (x=155, y=340)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-ausAmber">
+                            <i class="fa-solid fa-triangle-exclamation"></i> 禮讓右方來車
+                        </span>
+                    </div>
+
+                    <!-- 精確 360x360 圓環 SVG (中心 180,180; 外半徑 85; 內島 38; 軌道半徑 62) -->
+                    <div class="w-full max-w-[380px] bg-emerald-50 rounded-2xl overflow-hidden border border-slate-200 shadow-inner">
+                        <svg id="rb-svg" viewBox="0 0 360 360" class="w-full h-auto block">
+                            <!-- 草地背景 -->
+                            <rect width="360" height="360" fill="#D1E7DD" />
+                            <!-- 十字道路 -->
+                            <rect x="130" y="0" width="100" height="360" fill="#334155" />
+                            <rect x="0" y="130" width="360" height="100" fill="#334155" />
+                            <!-- 圓環外圈 -->
+                            <circle cx="180" cy="180" r="85" fill="#334155" />
+                            <!-- 圓環中心島 -->
+                            <circle cx="180" cy="180" r="38" fill="#1B5E3F" stroke="#E2E8F0" stroke-width="3.5" />
+                            <text x="180" y="176" fill="#FFFFFF" font-size="11" font-weight="bold" text-anchor="middle">順時針</text>
+                            <text x="180" y="191" fill="#FDE047" font-size="9.5" font-weight="bold" text-anchor="middle">↻ 靠左繞行</text>
+
+                            <!-- 中央分隔黃線 -->
+                            <line x1="180" y1="0" x2="180" y2="95" stroke="#F59E0B" stroke-width="2" />
+                            <line x1="180" y1="265" x2="180" y2="360" stroke="#F59E0B" stroke-width="2" />
+                            <line x1="0" y1="180" x2="95" y2="180" stroke="#F59E0B" stroke-width="2" />
+                            <line x1="265" y1="180" x2="360" y2="180" stroke="#F59E0B" stroke-width="2" />
+
+                            <!-- Give Way 讓路虛線 (澳洲靠左進入側) -->
+                            <line x1="130" y1="265" x2="180" y2="265" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="5,4" />
+                            <line x1="180" y1="95" x2="230" y2="95" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="5,4" />
+                            <line x1="95" y1="130" x2="95" y2="180" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="5,4" />
+                            <line x1="265" y1="180" x2="265" y2="230" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="5,4" />
+
+                            <!-- 車道方向箭頭 -->
+                            <text x="155" y="346" fill="#CBD5E1" font-size="14" font-weight="bold" text-anchor="middle">↑</text>
+                            <text x="205" y="346" fill="#CBD5E1" font-size="14" font-weight="bold" text-anchor="middle">↓</text>
+                            <text x="155" y="22" fill="#CBD5E1" font-size="14" font-weight="bold" text-anchor="middle">↑</text>
+                            <text x="205" y="22" fill="#CBD5E1" font-size="14" font-weight="bold" text-anchor="middle">↓</text>
+                            <text x="22" y="159" fill="#CBD5E1" font-size="14" font-weight="bold" text-anchor="middle">→</text>
+                            <text x="22" y="209" fill="#CBD5E1" font-size="14" font-weight="bold" text-anchor="middle">←</text>
+                            <text x="338" y="159" fill="#CBD5E1" font-size="14" font-weight="bold" text-anchor="middle">→</text>
+                            <text x="338" y="209" fill="#CBD5E1" font-size="14" font-weight="bold" text-anchor="middle">←</text>
+
+                            <!-- 右方來車閃爍警戒區 (順時針上游：右側往下方匯入處) -->
+                            <path d="M 242 180 A 62 62 0 0 1 180 242" fill="none" stroke="#F59E0B" stroke-width="10" stroke-dasharray="7,5" class="yield-pulse" />
+                            <rect x="226" y="238" width="122" height="24" rx="6" fill="#F59E0B" />
+                            <text x="287" y="254" fill="#1E3A5F" font-size="9.5" font-weight="900" text-anchor="middle">Give Way to Right!</text>
+
+                            <!-- 箭頭標記定義 -->
+                            <defs>
+                                <marker id="rb-arrow-green" markerWidth="7" markerHeight="7" refX="4" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#4ADE80" /></marker>
+                                <marker id="rb-arrow-blue" markerWidth="7" markerHeight="7" refX="4" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#38BDF8" /></marker>
+                                <marker id="rb-arrow-amber" markerWidth="7" markerHeight="7" refX="4" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#FBBF24" /></marker>
+                                <marker id="rb-arrow-purple" markerWidth="7" markerHeight="7" refX="4" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#C084FC" /></marker>
+                            </defs>
+
+                            <!-- 動態軌跡路徑 (軌道半徑 r=62, 嚴格順時針) -->
+                            <path id="rb-active-path" d="" fill="none" stroke="#4ADE80" stroke-width="6" stroke-linecap="round" marker-end="url(#rb-arrow-green)" />
+
+                            <!-- 動態小車 -->
+                            <g id="rb-car" transform="translate(155, 340) rotate(-90)">
+                                <rect x="-15" y="-9" width="30" height="18" rx="4" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="2" />
+                                <rect x="3" y="-6.5" width="6.5" height="13" rx="1.5" fill="#93C5FD" />
+                                <circle cx="-2" cy="4" r="2.2" fill="#F59E0B" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- 播放按鈕 -->
+                    <div class="mt-4 w-full flex justify-center">
+                        <button id="rb-play-btn" class="px-6 py-2.5 rounded-xl bg-ausGreen hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition active:scale-95 flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> 播放動畫
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側：四個出口按鈕與方向燈指引 -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+                        <h3 class="font-black text-ausBlue text-base">選擇行駛方向：</h3>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button data-rb="left" class="rb-btn p-3 rounded-2xl text-xs sm:text-sm font-bold bg-ausBlue text-white shadow transition text-left">
+                                <i class="fa-solid fa-turn-up -rotate-90 mr-1.5"></i>左轉<br><span class="text-[11px] font-normal opacity-80">第 1 出口</span>
+                            </button>
+                            <button data-rb="straight" class="rb-btn p-3 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-left">
+                                <i class="fa-solid fa-arrow-up mr-1.5"></i>直行<br><span class="text-[11px] font-normal opacity-80">第 2 出口</span>
+                            </button>
+                            <button data-rb="right" class="rb-btn p-3 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-left">
+                                <i class="fa-solid fa-turn-up rotate-90 mr-1.5"></i>右轉<br><span class="text-[11px] font-normal opacity-80">第 3 出口</span>
+                            </button>
+                            <button data-rb="uturn" class="rb-btn p-3 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-left">
+                                <i class="fa-solid fa-rotate-right mr-1.5"></i>迴轉<br><span class="text-[11px] font-normal opacity-80">第 4 出口</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 方向燈打法提示卡片 -->
+                    <div class="bg-ausBlue text-white rounded-3xl p-6 shadow-md flex-grow space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                            <h4 class="font-black text-base text-ausAmber" id="rb-info-title">左轉（第 1 出口）方向燈指引</h4>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">順時針</span>
+                        </div>
+                        <div id="rb-steps" class="space-y-3 text-sm"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 4. 澳洲交通標誌互動圖鑑 ================= -->
+        <section id="tab-signs" class="tab-panel hidden space-y-5">
+            <div>
+                <h2 class="text-2xl font-black text-ausBlue">澳洲交通標誌互動圖鑑</h2>
+                <p class="text-sm text-slate-600">點擊任意標誌卡片即可<strong>翻轉</strong>查看詳細規則與台灣駕駛應注意事項。</p>
+            </div>
+            <div id="signs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 由 JS 動態生成 8 張翻轉卡片 -->
+            </div>
+        </section>
+
+        <!-- ================= 5. 行前準備與實戰情境測驗 ================= -->
+        <section id="tab-prep" class="tab-panel hidden space-y-8">
+            <!-- 手風琴行前準備 -->
+            <div class="space-y-4">
+                <div>
+                    <h2 class="text-2xl font-black text-ausBlue">行前準備指南</h2>
+                    <p class="text-sm text-slate-600">點擊各項目展開詳細說明。</p>
+                </div>
+                <div class="space-y-3" id="prep-accordion">
+                    <!-- JS 生成 -->
+                </div>
+            </div>
+
+            <!-- 6 題實戰情境測驗 -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-xl font-black text-ausBlue">實戰情境測驗（6 題）</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">測試您是否已經準備好在澳洲安全上路！</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-ausCream px-4 py-2 rounded-2xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-600">目前得分</span>
+                        <span id="quiz-score" class="text-xl font-black text-ausGreen">0 / 6</span>
+                    </div>
+                </div>
+                <div id="quiz-container" class="space-y-5">
+                    <!-- JS 生成 6 題 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 6. 取車 Check-list ================= -->
+        <section id="tab-checklist" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-ausBlue">取車核對 Check-list</h2>
+                        <p class="text-sm text-slate-600">拿到鑰匙發動前，逐項勾選確認避免糾紛與誤操作。</p>
+                    </div>
+                    <span id="checklist-percent" class="text-2xl font-black text-ausGreen">0%</span>
+                </div>
+
+                <!-- 進度條 -->
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-6">
+                    <div id="checklist-bar" class="h-full bg-ausGreen transition-all duration-300 rounded-full" style="width: 0%;"></div>
+                </div>
+
+                <div id="checklist-items" class="space-y-3">
+                    <!-- JS 生成 -->
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="checklist-reset" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>重設清單
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-ausBlue text-slate-300 text-center py-5 text-xs mt-10">
+        <p>澳洲自駕生存指南｜專為台灣駕駛設計的互動學習網頁．祝您旅途平安順風 🚗</p>
+    </footer>
+
+    <!-- ================= JavaScript 互動邏輯 ================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ---------- 1. 分頁導覽切換 ----------
+            const navBtns = document.querySelectorAll('.nav-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            window.switchTab = function(tabId) {
+                tabPanels.forEach(p => p.classList.add('hidden'));
+                const target = document.getElementById('tab-' + tabId);
+                if (target) target.classList.remove('hidden');
+
+                navBtns.forEach(btn => {
+                    if (btn.dataset.tab === tabId) {
+                        btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-ausAmber text-ausBlue shadow';
+                    } else {
+                        btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-200 hover:bg-white/10';
+                    }
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // ---------- 共用：車輛沿 SVG 路徑切線動畫 ----------
+            function animateCar(pathEl, carEl, duration, setFrameId) {
+                if (!pathEl || !carEl) return;
+                const totalLen = pathEl.getTotalLength();
+                const startTime = performance.now();
+
+                function step(now) {
+                    const t = Math.min((now - startTime) / duration, 1);
+                    const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                    const dist = eased * totalLen;
+                    const pt = pathEl.getPointAtLength(dist);
+                    const ahead = pathEl.getPointAtLength(Math.min(dist + 2, totalLen));
+                    const behind = pathEl.getPointAtLength(Math.max(dist - 2, 0));
+                    const angle = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * (180 / Math.PI);
+                    carEl.setAttribute('transform', `translate(${pt.x}, ${pt.y}) rotate(${angle})`);
+                    if (t < 1) {
+                        setFrameId(requestAnimationFrame(step));
+                    }
+                }
+                setFrameId(requestAnimationFrame(step));
+            }
+
+            // ---------- 2. 路口轉彎模擬器 ----------
+            let ixMode = 'au';
+            let ixTurn = 'left';
+            let ixFrame = null;
+
+            const ixModeAu = document.getElementById('ix-mode-au');
+            const ixModeTw = document.getElementById('ix-mode-tw');
+            const ixLaneBadge = document.getElementById('ix-lane-badge');
+            const ixMarkings = document.getElementById('ix-markings');
+            const ixPath = document.getElementById('ix-active-path');
+            const ixCar = document.getElementById('ix-car');
+            const ixDriver = document.getElementById('ix-car-driver');
+            const ixPlayBtn = document.getElementById('ix-play-btn');
+            const ixTurnBtns = document.querySelectorAll('.ix-turn-btn');
+            const ixExplTitle = document.getElementById('ix-expl-title');
+            const ixExplDesc = document.getElementById('ix-expl-desc');
+            const ixExplSteps = document.getElementById('ix-expl-steps');
+
+            const ixData = {
+                au: {
+                    badge: '進入車道：下方左側 (x=155, y=340)',
+                    badgeClass: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-ausGreen border border-emerald-200',
+                    driverY: 4.5, // 右駕
+                    markings: `
+                        <line x1="130" y1="230" x2="180" y2="230" stroke="#FFFFFF" stroke-width="4" />
+                        <line x1="180" y1="130" x2="230" y2="130" stroke="#FFFFFF" stroke-width="4" />
+                        <line x1="130" y1="130" x2="130" y2="180" stroke="#FFFFFF" stroke-width="4" />
+                        <line x1="230" y1="180" x2="230" y2="230" stroke="#FFFFFF" stroke-width="4" />
+                        <text x="155" y="300" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">↑</text>
+                        <text x="205" y="300" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">↓</text>
+                        <text x="155" y="65" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">↑</text>
+                        <text x="205" y="65" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">↓</text>
+                        <text x="60" y="162" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">→</text>
+                        <text x="60" y="212" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">←</text>
+                        <text x="300" y="162" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">→</text>
+                        <text x="300" y="212" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">←</text>
+                    `,
+                    turns: {
+                        left: {
+                            d: 'M 155 340 L 155 230 Q 155 205 130 205 L 20 205',
+                            stroke: '#4ADE80', marker: 'url(#ix-arrow-green)',
+                            title: '<i class="fa-solid fa-circle-check"></i> 澳洲左轉（轉小彎）',
+                            titleClass: 'flex items-center gap-2 text-ausGreen font-black text-lg',
+                            desc: '從下方左側車道 (155, 340) 往上進入，緊貼內側左轉進入<strong>左方道路的下方車道</strong> (130, 205 → 20, 205)。',
+                            steps: ['1. 提前打<strong>左手方向（右手邊撥桿）</strong>左轉燈。', '2. 注意左側自行車與行人穿越道。', '3. 轉入後緊靠最左側行駛，切勿切到對向車道。']
+                        },
+                        straight: {
+                            d: 'M 155 340 L 155 20',
+                            stroke: '#38BDF8', marker: 'url(#ix-arrow-blue)',
+                            title: '<i class="fa-solid fa-arrow-up"></i> 澳洲直行',
+                            titleClass: 'flex items-center gap-2 text-sky-700 font-black text-lg',
+                            desc: '維持在中央分隔線的<strong>左側</strong>，從 (155, 340) 直行通過路口進入上方道路左側車道 (155, 20)。',
+                            steps: ['1. 保持在道路左側車道直行。', '2. 留意路口上方紅綠燈號誌與速限標誌。', '3. 駕駛座靠中央分隔線，車身對齊車道中央。']
+                        },
+                        right: {
+                            d: 'M 155 340 L 155 180 Q 155 155 230 155 L 340 155',
+                            stroke: '#FBBF24', marker: 'url(#ix-arrow-amber)',
+                            title: '<i class="fa-solid fa-triangle-exclamation"></i> 澳洲右轉（轉大彎）',
+                            titleClass: 'flex items-center gap-2 text-amber-600 font-black text-lg',
+                            desc: '從下方左側車道 (155, 340) 進入，穿越路口中心後轉入<strong>右方道路的上方車道</strong> (230, 155 → 340, 155)。',
+                            steps: ['1. 台灣駕駛最易誤入下方逆向車道，請務必轉大彎！', '2. 右轉須先禮讓對向直行車輛與左轉車。', '3. 轉完後確認自己位在黃色中線的<strong>左側</strong>。']
+                        }
+                    }
+                },
+                tw: {
+                    badge: '進入車道：下方右側 (x=205, y=340)',
+                    badgeClass: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-ausBlue border border-blue-200',
+                    driverY: -4.5, // 左駕
+                    markings: `
+                        <line x1="180" y1="230" x2="230" y2="230" stroke="#FFFFFF" stroke-width="4" />
+                        <line x1="130" y1="130" x2="180" y2="130" stroke="#FFFFFF" stroke-width="4" />
+                        <line x1="130" y1="180" x2="130" y2="230" stroke="#FFFFFF" stroke-width="4" />
+                        <line x1="230" y1="130" x2="230" y2="180" stroke="#FFFFFF" stroke-width="4" />
+                        <text x="155" y="300" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">↓</text>
+                        <text x="205" y="300" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">↑</text>
+                        <text x="155" y="65" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">↓</text>
+                        <text x="205" y="65" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">↑</text>
+                        <text x="60" y="162" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">←</text>
+                        <text x="60" y="212" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">→</text>
+                        <text x="300" y="162" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">←</text>
+                        <text x="300" y="212" fill="#CBD5E1" font-size="18" font-weight="bold" text-anchor="middle">→</text>
+                    `,
+                    turns: {
+                        left: {
+                            d: 'M 205 340 L 205 180 Q 205 155 130 155 L 20 155',
+                            stroke: '#FBBF24', marker: 'url(#ix-arrow-amber)',
+                            title: '<i class="fa-solid fa-code-compare"></i> 台灣左轉（轉大彎）',
+                            titleClass: 'flex items-center gap-2 text-amber-600 font-black text-lg',
+                            desc: '對照組：從下方右側車道 (205, 340) 進入，穿越路口中心後轉入<strong>左方道路的上方車道</strong> (130, 155 → 20, 155)。',
+                            steps: ['1. 台灣習慣左轉轉大彎，在澳洲則正好相反。', '2. 切換回「澳洲模式」觀察左右鏡像差異。']
+                        },
+                        straight: {
+                            d: 'M 205 340 L 205 20',
+                            stroke: '#38BDF8', marker: 'url(#ix-arrow-blue)',
+                            title: '<i class="fa-solid fa-arrow-up"></i> 台灣直行',
+                            titleClass: 'flex items-center gap-2 text-sky-700 font-black text-lg',
+                            desc: '對照組：維持在中央分隔線的<strong>右側</strong>，直行至上方道路右側車道 (205, 20)。',
+                            steps: ['1. 台灣靠右行駛，駕駛座位於左側。']
+                        },
+                        right: {
+                            d: 'M 205 340 L 205 230 Q 205 205 230 205 L 340 205',
+                            stroke: '#4ADE80', marker: 'url(#ix-arrow-green)',
+                            title: '<i class="fa-solid fa-circle-check"></i> 台灣右轉（轉小彎）',
+                            titleClass: 'flex items-center gap-2 text-ausGreen font-black text-lg',
+                            desc: '對照組：從下方右側車道 (205, 340) 進入，轉入<strong>右方道路的下方車道</strong> (230, 205 → 340, 205)。',
+                            steps: ['1. 台灣習慣右轉轉小彎，到澳洲請記得變成「左轉轉小彎」。']
+                        }
+                    }
+                }
+            };
+
+            function renderIntersection(autoPlay = true) {
+                if (ixFrame) cancelAnimationFrame(ixFrame);
+                const cfg = ixData[ixMode];
+                const tCfg = cfg.turns[ixTurn];
+
+                ixModeAu.className = ixMode === 'au'
+                    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ausBlue text-white shadow transition'
+                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-ausBlue transition';
+                ixModeTw.className = ixMode === 'tw'
+                    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ausBlue text-white shadow transition'
+                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-ausBlue transition';
+
+                ixTurnBtns.forEach(b => {
+                    b.className = b.dataset.turn === ixTurn
+                        ? 'ix-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ausBlue text-white shadow transition'
+                        : 'ix-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                });
+
+                ixLaneBadge.textContent = cfg.badge;
+                ixLaneBadge.className = cfg.badgeClass;
+                ixMarkings.innerHTML = cfg.markings;
+                ixDriver.setAttribute('cy', cfg.driverY);
+
+                ixPath.setAttribute('d', tCfg.d);
+                ixPath.setAttribute('stroke', tCfg.stroke);
+                ixPath.setAttribute('marker-end', tCfg.marker);
+                ixPath.classList.remove('path-draw');
+                void ixPath.offsetWidth;
+                ixPath.classList.add('path-draw');
+
+                ixExplTitle.className = tCfg.titleClass;
+                ixExplTitle.innerHTML = tCfg.title;
+                ixExplDesc.innerHTML = tCfg.desc;
+                ixExplSteps.innerHTML = tCfg.steps.map(s => `<div>• ${s}</div>`).join('');
+
+                if (autoPlay) {
+                    animateCar(ixPath, ixCar, 1700, id => { ixFrame = id; });
+                }
+            }
+
+            ixModeAu.addEventListener('click', () => { ixMode = 'au'; renderIntersection(true); });
+            ixModeTw.addEventListener('click', () => { ixMode = 'tw'; renderIntersection(true); });
+            ixTurnBtns.forEach(b => b.addEventListener('click', () => { ixTurn = b.dataset.turn; renderIntersection(true); }));
+            ixPlayBtn.addEventListener('click', () => renderIntersection(true));
+            renderIntersection(false);
+
+            // ---------- 3. 圓環模擬器 ----------
+            let rbChoice = 'left';
+            let rbFrame = null;
+
+            const rbPath = document.getElementById('rb-active-path');
+            const rbCar = document.getElementById('rb-car');
+            const rbPlayBtn = document.getElementById('rb-play-btn');
+            const rbBtns = document.querySelectorAll('.rb-btn');
+            const rbInfoTitle = document.getElementById('rb-info-title');
+            const rbSteps = document.getElementById('rb-steps');
+
+            // 圓心 (180,180), 軌道半徑 62
+            const rbData = {
+                left: {
+                    d: 'M 155 340 L 155 245 Q 155 205 110 205 L 20 205',
+                    stroke: '#4ADE80', marker: 'url(#rb-arrow-green)',
+                    title: '左轉（第 1 出口）方向燈指引',
+                    steps: [
+                        { badge: '進入前', color: 'bg-emerald-500', text: '打<strong>左轉方向燈</strong>，查看右方來車並禮讓。' },
+                        { badge: '繞行中', color: 'bg-ausAmber text-ausBlue', text: '保持在最左側順時針駛向第 1 出口。' },
+                        { badge: '離開時', color: 'bg-emerald-500', text: '駛入左方道路<strong>下方車道 (y=205)</strong>，完成後關燈。' }
+                    ]
+                },
+                straight: {
+                    d: 'M 155 340 L 155 237 A 62 62 0 0 1 118 180 A 62 62 0 0 1 155 123 L 155 20',
+                    stroke: '#38BDF8', marker: 'url(#rb-arrow-blue)',
+                    title: '直行（第 2 出口）方向燈指引',
+                    steps: [
+                        { badge: '進入前', color: 'bg-slate-500', text: '<strong>不打方向燈</strong>，禮讓右方與環內來車。' },
+                        { badge: '離開前', color: 'bg-emerald-500', text: '通過第 1 出口後，打<strong>左轉方向燈</strong>示意準備離場。' },
+                        { badge: '離開時', color: 'bg-sky-500', text: '直行駛入上方道路<strong>左側車道 (x=155)</strong>。' }
+                    ]
+                },
+                right: {
+                    d: 'M 155 340 L 155 237 A 62 62 0 0 1 118 180 A 62 62 0 0 1 180 118 A 62 62 0 0 1 237 155 L 340 155',
+                    stroke: '#FBBF24', marker: 'url(#rb-arrow-amber)',
+                    title: '右轉（第 3 出口）方向燈指引',
+                    steps: [
+                        { badge: '進入前', color: 'bg-amber-500 text-ausBlue', text: '打<strong>右轉方向燈</strong>，務必禮讓右方來車。' },
+                        { badge: '離開前', color: 'bg-emerald-500', text: '通過第 2 出口後，改打<strong>左轉方向燈</strong>準備離開。' },
+                        { badge: '離開時', color: 'bg-amber-500 text-ausBlue', text: '駛入右方道路<strong>上方車道 (y=155)</strong>。' }
+                    ]
+                },
+                uturn: {
+                    d: 'M 155 340 L 155 237 A 62 62 0 1 1 205 237 L 205 340',
+                    stroke: '#C084FC', marker: 'url(#rb-arrow-purple)',
+                    title: '迴轉（第 4 出口）方向燈指引',
+                    steps: [
+                        { badge: '進入前', color: 'bg-purple-500', text: '打<strong>右轉方向燈</strong>，確認右方安全後進入內側。' },
+                        { badge: '離開前', color: 'bg-emerald-500', text: '繞過第 3 出口後，改打<strong>左轉方向燈</strong>準備離場。' },
+                        { badge: '離開時', color: 'bg-purple-500', text: '順時針駛出至下方道路<strong>右側車道 (x=205)</strong>。' }
+                    ]
+                }
+            };
+
+            function renderRoundabout(autoPlay = true) {
+                if (rbFrame) cancelAnimationFrame(rbFrame);
+                const cfg = rbData[rbChoice];
+
+                rbBtns.forEach(b => {
+                    b.className = b.dataset.rb === rbChoice
+                        ? 'rb-btn p-3 rounded-2xl text-xs sm:text-sm font-bold bg-ausBlue text-white shadow transition text-left'
+                        : 'rb-btn p-3 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-left';
+                });
+
+                rbPath.setAttribute('d', cfg.d);
+                rbPath.setAttribute('stroke', cfg.stroke);
+                rbPath.setAttribute('marker-end', cfg.marker);
+                rbPath.classList.remove('path-draw');
+                void rbPath.offsetWidth;
+                rbPath.classList.add('path-draw');
+
+                rbInfoTitle.textContent = cfg.title;
+                rbSteps.innerHTML = cfg.steps.map(s => `
+                    <div class="flex items-start gap-2.5 bg-white/10 p-3 rounded-2xl">
+                        <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap ${s.color}">${s.badge}</span>
+                        <span class="text-xs sm:text-sm leading-relaxed">${s.text}</span>
+                    </div>
+                `).join('');
+
+                if (autoPlay) {
+                    animateCar(rbPath, rbCar, 2300, id => { rbFrame = id; });
+                }
+            }
+
+            rbBtns.forEach(b => b.addEventListener('click', () => { rbChoice = b.dataset.rb; renderRoundabout(true); }));
+            rbPlayBtn.addEventListener('click', () => renderRoundabout(true));
+            renderRoundabout(false);
+
+            // ---------- 4. 澳洲交通標誌翻轉圖鑑 ----------
+            const signs = [
+                {
+                    name: 'Give Way 讓路',
+                    svg: `<svg viewBox="0 0 100 90" class="w-20 h-20"><polygon points="5,10 95,10 50,85" fill="#FFFFFF" stroke="#DC2626" stroke-width="8" stroke-linejoin="round"/><text x="50" y="32" font-size="11" font-weight="900" fill="#1E293B" text-anchor="middle">GIVE</text><text x="50" y="47" font-size="11" font-weight="900" fill="#1E293B" text-anchor="middle">WAY</text></svg>`,
+                    desc: '必須減速並禮讓幹道或圓環右方來車；必要時完全停車，確認淨空後再通過。'
+                },
+                {
+                    name: 'Stop 停車再開',
+                    svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><polygon points="30,6 70,6 94,30 94,70 70,94 30,94 6,70 6,30" fill="#DC2626" stroke="#FFFFFF" stroke-width="4"/><text x="50" y="58" font-size="22" font-weight="900" fill="#FFFFFF" text-anchor="middle">STOP</text></svg>`,
+                    desc: '看到白線前必須<strong>完全停死</strong>至少 3 秒（輪胎完全靜止），左右確認無來車才可起步。'
+                },
+                {
+                    name: 'Keep Left 靠左行駛',
+                    svg: `<svg viewBox="0 0 80 100" class="w-16 h-20"><rect x="6" y="6" width="68" height="88" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><text x="40" y="32" font-size="13" font-weight="900" fill="#1E293B" text-anchor="middle">KEEP</text><text x="40" y="50" font-size="13" font-weight="900" fill="#1E293B" text-anchor="middle">LEFT</text><path d="M52 70 L28 70 M36 62 L28 70 L36 78" stroke="#1E293B" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+                    desc: '常見於雙線道或分隔島起點，提醒駕駛務必維持在左側車道，右側僅供超車。'
+                },
+                {
+                    name: 'Hook Turn 勾形轉彎',
+                    svg: `<svg viewBox="0 0 80 100" class="w-16 h-20"><rect x="6" y="6" width="68" height="88" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><text x="40" y="25" font-size="8.5" font-weight="900" fill="#1E293B" text-anchor="middle">RIGHT TURN</text><text x="40" y="36" font-size="8" font-weight="900" fill="#1E293B" text-anchor="middle">FROM LEFT ONLY</text><path d="M26 80 L26 52 Q26 48 34 48 L56 48 M48 42 L56 48 L48 54" stroke="#1E293B" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>`,
+                    desc: '墨爾本 CBD 獨有規則！為了不擋住電車，右轉時必須先靠<strong>最左側</strong>停等，等橫向變綠燈再右轉。'
+                },
+                {
+                    name: 'Wildlife 野生動物注意',
+                    svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><rect x="20" y="20" width="60" height="60" rx="4" transform="rotate(45 50 50)" fill="#F59E0B" stroke="#1E293B" stroke-width="4"/><text x="50" y="59" font-size="30" text-anchor="middle">🦘</text></svg>`,
+                    desc: '前方為袋鼠或無尾熊頻繁出沒路段，清晨與黃昏請大幅降速，遇動物切勿急轉閃避。'
+                },
+                {
+                    name: 'Speed Camera 測速照相',
+                    svg: `<svg viewBox="0 0 100 80" class="w-20 h-16"><rect x="5" y="10" width="90" height="60" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/><text x="50" y="34" font-size="11" font-weight="900" fill="#1E293B" text-anchor="middle">SPEED</text><text x="50" y="49" font-size="11" font-weight="900" fill="#1E293B" text-anchor="middle">CAMERA</text><text x="50" y="62" font-size="9" font-weight="700" fill="#DC2626" text-anchor="middle">AHEAD</text></svg>`,
+                    desc: '前方有固定或移動式測速照相，澳洲測速幾乎零寬容值，請嚴格遵守速限。'
+                },
+                {
+                    name: 'No Stopping 禁止臨停',
+                    svg: `<svg viewBox="0 0 90 90" class="w-20 h-20"><circle cx="45" cy="45" r="38" fill="#FFFFFF" stroke="#DC2626" stroke-width="7"/><text x="45" y="58" font-size="38" font-weight="900" fill="#1E293B" text-anchor="middle">S</text><line x1="18" y1="18" x2="72" y2="72" stroke="#DC2626" stroke-width="7"/></svg>`,
+                    desc: '連「臨停上下客」都不可以！一旦被巡邏車拍到立刻開出高額罰單。'
+                },
+                {
+                    name: 'School Zone 學區限速 40',
+                    svg: `<svg viewBox="0 0 80 100" class="w-16 h-20"><rect x="6" y="6" width="68" height="88" rx="6" fill="#FDE047" stroke="#1E293B" stroke-width="4"/><text x="40" y="24" font-size="9" font-weight="900" fill="#1E293B" text-anchor="middle">SCHOOL</text><circle cx="40" cy="54" r="21" fill="#FFFFFF" stroke="#DC2626" stroke-width="4.5"/><text x="40" y="62" font-size="22" font-weight="900" fill="#1E293B" text-anchor="middle">40</text><text x="40" y="86" font-size="7.5" font-weight="800" fill="#1E293B" text-anchor="middle">8-9:30 / 2:30-4</text></svg>`,
+                    desc: '上學日指定時段（多為早 8:00-9:30、午 14:30-16:00）限速強制降至 40 km/h，罰責極重！'
+                }
+            ];
+
+            const signsGrid = document.getElementById('signs-grid');
+            signsGrid.innerHTML = signs.map(s => `
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner shadow-sm rounded-2xl">
+                        <div class="flip-card-front bg-white border border-slate-200">
+                            <div class="mb-2">${s.svg}</div>
+                            <div class="font-black text-ausBlue text-sm">${s.name}</div>
+                            <div class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-rotate mr-1"></i>點擊翻面看說明</div>
+                        </div>
+                        <div class="flip-card-back bg-ausBlue text-white border border-ausBlue">
+                            <div class="font-black text-ausAmber text-sm mb-2">${s.name}</div>
+                            <p class="text-xs leading-relaxed text-slate-100">${s.desc}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // ---------- 5. 行前準備手風琴 ----------
+            const prepItems = [
+                { icon: 'fa-id-card', title: '駕照與譯本 / 國際駕照', body: '台灣旅客在澳洲租車必須同時攜帶：<strong>台灣駕照正本</strong> + <strong>有效國際駕照（或經 NAATI 認證的英文譯本）</strong>，並帶上護照與同名信用卡。' },
+                { icon: 'fa-shield-halved', title: '保險全險與擋風玻璃/輪胎保障', body: '澳洲郊區碎石多，強烈建議購買<strong>零自負額全險（Full Cover / Zero Excess）</strong>，並確認是否涵蓋<strong>擋風玻璃、輪胎與底盤</strong>。' },
+                { icon: 'fa-road-barrier', title: '收費公路 e-TAG', body: '雪梨、墨爾本、布里斯本市區高速公路多為無柵欄電子收費（Linkt / e-TAG），取車時可加購租車公司方案，或自行於 3 天內上網補繳。' },
+                { icon: 'fa-gas-pump', title: '加油站油種 Unleaded 91/95/98 與自助付款', body: '一般汽油車加 <strong>Unleaded 91（綠槍）</strong>即可，95/98 為進階無鉛汽油；切勿誤加 Diesel（黑槍柴油）！澳洲多為「先加油、記住油槍號碼、再進超商報號付款」。' }
+            ];
+
+            const prepAccordion = document.getElementById('prep-accordion');
+            prepAccordion.innerHTML = prepItems.map((item, idx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <button class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition" onclick="toggleAccordion(${idx})">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-ausBlue/10 text-ausBlue flex items-center justify-center"><i class="fa-solid ${item.icon}"></i></span>
+                            <span class="font-bold text-ausBlue text-sm sm:text-base">${item.title}</span>
+                        </div>
+                        <i id="acc-icon-${idx}" class="fa-solid fa-chevron-down text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="acc-body-${idx}" class="accordion-content px-5">
+                        <p class="pb-4 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100">${item.body}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            window.toggleAccordion = function(idx) {
+                const body = document.getElementById('acc-body-' + idx);
+                const icon = document.getElementById('acc-icon-' + idx);
+                if (body.style.maxHeight) {
+                    body.style.maxHeight = null;
+                    icon.style.transform = 'rotate(0deg)';
+                } else {
+                    body.style.maxHeight = body.scrollHeight + 'px';
+                    icon.style.transform = 'rotate(180deg)';
+                }
+            };
+
+            // ---------- 5b. 6 題實戰情境測驗 ----------
+            const quizQuestions = [
+                {
+                    q: '1. 在澳洲開到圓環（Roundabout），應該往哪個方向繞行、禮讓哪一邊的來車？',
+                    options: ['逆時針繞行，禮讓左方來車', '順時針繞行，禮讓右方來車', '順時針繞行，禮讓左方來車'],
+                    ans: 1,
+                    expl: '澳洲靠左行駛，圓環一律採「順時針」繞行，進入前務必禮讓「右方（順時針上游）」與環內來車。'
+                },
+                {
+                    q: '2. 打算在圓環「直行（第 2 出口）」，方向燈的正確打法是？',
+                    options: ['進入前打右燈，離開時不打', '進入前不打燈，過第 1 出口後打左燈離開', '全程打雙黃燈'],
+                    ans: 1,
+                    expl: '直行進入圓環前不需打燈；接近要離開的出口（過第 1 出口後）打左轉燈通知後方車輛。'
+                },
+                {
+                    q: '3. 在澳洲一般十字路口進行「右轉」時，應該轉進目標道路的哪一條車道？',
+                    options: ['右方道路的上方車道（左側車道）', '右方道路的下方車道（右側車道）', '隨便哪一條都可以'],
+                    ans: 0,
+                    expl: '右轉為「轉大彎」，必須穿越中心線後轉入行進方向的左側（地圖上右方道路的上方車道）。'
+                },
+                {
+                    q: '4. 在墨爾本市區（CBD）遇到 Hook Turn（勾形轉彎）標誌，想右轉應該怎麼做？',
+                    options: ['直接靠右等待紅燈', '先靠最左側車道停等，等橫向變綠燈再右轉', '禁止右轉必須繞路'],
+                    ans: 1,
+                    expl: 'Hook Turn 是為了讓電車順暢通行，右轉車輛須靠最左線前進停在待轉區，等橫向綠燈亮起才右轉。'
+                },
+                {
+                    q: '5. 在郊區公路黃昏時突然看到袋鼠跳上馬路，最安全的做法是？',
+                    options: ['猛打方向盤閃避', '緊握方向盤、直線煞車減速', '立刻按長喇叭並加速衝過去'],
+                    ans: 1,
+                    expl: '高速猛打方向盤極易失控翻車或撞樹，請緊握方向盤並直線煞車減速。'
+                },
+                {
+                    q: '6. 在澳洲租一般汽油車去加油站加油，應該選擇哪一種油槍？',
+                    options: ['Unleaded 91（綠槍）', 'Diesel（黑槍）', 'AdBlue'],
+                    ans: 0,
+                    expl: '一般汽油車請加 Unleaded 91（或 95/98），黑槍 Diesel 是柴油，加錯會造成引擎嚴重損壞！'
+                }
+            ];
+
+            let score = 0;
+            const answered = new Set();
+            const quizContainer = document.getElementById('quiz-container');
+            const quizScoreEl = document.getElementById('quiz-score');
+
+            quizContainer.innerHTML = quizQuestions.map((item, qIdx) => `
+                <div class="p-4 rounded-2xl bg-ausCream border border-slate-200 space-y-3" id="q-card-${qIdx}">
+                    <div class="font-bold text-ausBlue text-sm sm:text-base">${item.q}</div>
+                    <div class="grid grid-cols-1 gap-2">
+                        ${item.options.map((opt, oIdx) => `
+                            <button onclick="answerQuiz(${qIdx}, ${oIdx})" id="q-${qIdx}-opt-${oIdx}" class="text-left px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm hover:border-ausBlue transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-expl-${qIdx}" class="hidden text-xs sm:text-sm p-3 rounded-xl"></div>
+                </div>
+            `).join('');
+
+            window.answerQuiz = function(qIdx, oIdx) {
+                if (answered.has(qIdx)) return;
+                answered.add(qIdx);
+                const item = quizQuestions[qIdx];
+                const isCorrect = oIdx === item.ans;
+                if (isCorrect) score++;
+
+                quizScoreEl.textContent = `${score} / ${quizQuestions.length}`;
+
+                item.options.forEach((_, idx) => {
+                    const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+                    btn.disabled = true;
+                    if (idx === item.ans) {
+                        btn.className = 'text-left px-4 py-2.5 rounded-xl bg-emerald-50 border-2 border-ausGreen text-emerald-900 font-bold text-xs sm:text-sm';
+                    } else if (idx === oIdx && !isCorrect) {
+                        btn.className = 'text-left px-4 py-2.5 rounded-xl bg-red-50 border-2 border-ausRed text-red-900 text-xs sm:text-sm';
+                    } else {
+                        btn.className = 'text-left px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 text-xs sm:text-sm';
+                    }
+                });
+
+                const explEl = document.getElementById(`q-expl-${qIdx}`);
+                explEl.classList.remove('hidden');
+                explEl.className = isCorrect
+                    ? 'text-xs sm:text-sm p-3 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200'
+                    : 'text-xs sm:text-sm p-3 rounded-xl bg-amber-50 text-amber-900 border border-amber-200';
+                explEl.innerHTML = `${isCorrect ? '<strong>✅ 答對了！</strong>' : '<strong>❌ 答錯囉！</strong>'} ${item.expl}`;
+            };
+
+            // ---------- 6. 取車 Check-list ----------
+            const checklistData = [
+                '核對車身外觀刮痕與輪框，環繞拍照與錄影留存',
+                '確認方向燈與雨刷撥桿位置（試撥一次避免上路誤開）',
+                '調整駕駛座、方向盤與左右後視鏡視野',
+                '確認油箱蓋開啟按鈕與指定油種（Unleaded 91/95 或 Diesel）',
+                '下載 Google Maps 離線地圖並測試手機架與藍牙導航',
+                '檢查行車必備物品（駕照正本、國際駕照/譯本、緊急聯絡電話）'
+            ];
+
+            const checklistItemsEl = document.getElementById('checklist-items');
+            const checklistBar = document.getElementById('checklist-bar');
+            const checklistPercent = document.getElementById('checklist-percent');
+            const checklistReset = document.getElementById('checklist-reset');
+
+            checklistItemsEl.innerHTML = checklistData.map((text, idx) => `
+                <label class="flex items-start gap-3 p-4 rounded-2xl bg-ausCream border border-slate-200 hover:border-ausGreen cursor-pointer transition select-none">
+                    <input type="checkbox" class="cl-check mt-0.5 w-5 h-5 rounded accent-ausGreen shrink-0">
+                    <span class="text-sm text-slate-700 font-medium">${text}</span>
+                </label>
+            `).join('');
+
+            function updateChecklistProgress() {
+                const checks = document.querySelectorAll('.cl-check');
+                const checkedCount = Array.from(checks).filter(c => c.checked).length;
+                const pct = Math.round((checkedCount / checks.length) * 100);
+                checklistBar.style.width = pct + '%';
+                checklistPercent.textContent = pct + '%';
+            }
+
+            document.querySelectorAll('.cl-check').forEach(c => c.addEventListener('change', updateChecklistProgress));
+            checklistReset.addEventListener('click', () => {
+                document.querySelectorAll('.cl-check').forEach(c => c.checked = false);
+                updateChecklistProgress();
+            });
+        });
+    </script>
+</body>
+</html>
